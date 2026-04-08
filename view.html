@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>View Account — DIGIVAULT</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%230ea5e9'/><text x='50%25' y='62%25' text-anchor='middle' font-size='52' font-weight='900' fill='%2303080f' font-family='Arial'>DV</text></svg>" />
+  <style>
+    .view-layout {
+      max-width: 1100px;
+      margin: 40px auto 100px;
+      padding: 0 5%;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 36px;
+    }
+
+    /* Image gallery */
+    .gallery-main {
+      border-radius: 16px;
+      overflow: hidden;
+      background: linear-gradient(135deg, var(--brown-700), var(--brown-950));
+      border: 1px solid var(--card-bdr);
+      aspect-ratio: 16/9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 5rem;
+      margin-bottom: 14px;
+      cursor: zoom-in;
+      position: relative;
+    }
+    .gallery-main .gallery-label {
+      position: absolute;
+      top: 14px; left: 14px;
+      background: rgba(0,0,0,0.55);
+      border-radius: 8px;
+      padding: 4px 12px;
+      font-size: 0.72rem;
+      color: var(--cream);
+      letter-spacing: 0.06em;
+    }
+    .gallery-thumbs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .gallery-thumb {
+      width: 72px; height: 56px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--brown-700), var(--brown-950));
+      border: 2px solid rgba(255,255,255,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .gallery-thumb:hover,
+    .gallery-thumb.active { border-color: var(--amber); }
+
+    /* Video player */
+    .video-section {
+      margin-top: 28px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-bdr);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .video-header {
+      padding: 16px 20px 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1rem;
+      letter-spacing: 0.08em;
+      color: var(--amber);
+    }
+    .video-placeholder {
+      height: 200px;
+      background: linear-gradient(135deg, rgba(6,13,28,0.9), rgba(10,22,48,0.6));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .video-placeholder .play-btn {
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      background: var(--amber);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      color: var(--brown-950);
+      transition: var(--transition);
+    }
+    .video-placeholder:hover .play-btn { background: var(--amber-lt); transform: scale(1.08); }
+
+    /* Info section */
+    .info-section {
+      background: var(--card-bg);
+      border: 1px solid var(--card-bdr);
+      border-radius: 16px;
+      padding: 28px;
+      margin-top: 28px;
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 20px;
+    }
+    .info-item {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .info-item-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .info-item-value {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--cream);
+    }
+
+    /* Right panel */
+    .buy-panel {
+      position: sticky;
+      top: 90px;
+      align-self: start;
+    }
+    .buy-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-bdr);
+      border-radius: 16px;
+      padding: 28px;
+    }
+    .price-block {
+      margin-bottom: 20px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+    .price-main {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.2rem;
+      color: var(--amber);
+      letter-spacing: 0.04em;
+      line-height: 1;
+    }
+    .price-currency {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+    .price-neg {
+      display: inline-block;
+      background: rgba(46,204,113,0.12);
+      border: 1px solid rgba(46,204,113,0.3);
+      color: #2ecc71;
+      border-radius: 100px;
+      padding: 3px 10px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      margin-top: 8px;
+    }
+
+    .seller-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+    .seller-avatar {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      background: rgba(14,165,233,0.15);
+      border: 2px solid var(--card-bdr);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+    .seller-name { font-weight: 600; font-size: 0.9rem; color: var(--cream); }
+    .seller-meta { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+    .seller-level {
+      margin-left: auto;
+      background: rgba(14,165,233,0.12);
+      border: 1px solid rgba(14,165,233,0.25);
+      color: var(--amber);
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+
+    /* Warning */
+    .buy-warning {
+      background: rgba(14,165,233,0.06);
+      border: 1.5px solid rgba(14,165,233,0.28);
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.65;
+      margin-bottom: 18px;
+    }
+    .buy-warning strong { color: var(--amber); display: block; margin-bottom: 4px; font-size: 0.8rem; }
+
+    /* Buy confirm modal */
+    .buy-modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.8);
+      z-index: 9990;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .buy-modal-overlay.open { display: flex; }
+    .buy-modal {
+      background: var(--brown-900);
+      border: 1px solid var(--card-bdr);
+      border-radius: 20px;
+      padding: 40px;
+      max-width: 500px;
+      width: 100%;
+      text-align: center;
+      animation: slideUp 0.3s ease;
+    }
+    @keyframes slideUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+    .buy-modal-icon { font-size: 3.5rem; margin-bottom: 16px; }
+    .buy-modal h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.6rem;
+      letter-spacing: 0.06em;
+      color: var(--amber);
+      margin-bottom: 14px;
+    }
+    .buy-modal p { font-size: 0.88rem; color: var(--text-muted); line-height: 1.75; margin-bottom: 24px; }
+    .buy-modal-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .contact-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      text-decoration: none;
+    }
+    .contact-telegram { background: rgba(0,136,204,0.15); border: 1.5px solid rgba(0,136,204,0.4); color: #22a3dc; }
+    .contact-telegram:hover { background: rgba(0,136,204,0.25); }
+    .contact-discord  { background: rgba(88,101,242,0.15); border: 1.5px solid rgba(88,101,242,0.4); color: #7289da; }
+    .contact-discord:hover  { background: rgba(88,101,242,0.25); }
+    .contact-dismiss { background: rgba(255,255,255,0.05); border: 1.5px solid rgba(255,255,255,0.1); color: var(--text-muted); }
+    .contact-dismiss:hover { border-color: rgba(255,255,255,0.2); color: var(--cream); }
+
+    /* TC promo */
+    .tc-promo-strip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(14,165,233,0.06);
+      border: 1px solid rgba(14,165,233,0.2);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-top: 12px;
+    }
+    .tc-promo-strip span { font-size: 0.78rem; color: var(--text-muted); flex: 1; }
+    .tc-promo-strip button {
+      background: none;
+      border: 1.5px solid rgba(14,165,233,0.4);
+      color: var(--amber);
+      border-radius: 8px;
+      padding: 5px 12px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .tc-promo-strip button:hover { background: rgba(14,165,233,0.12); }
+
+    /* Tags */
+    .tag-list { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0; }
+    .tag {
+      background: rgba(14,165,233,0.1);
+      border: 1px solid rgba(14,165,233,0.22);
+      border-radius: 6px;
+      padding: 5px 12px;
+      font-size: 0.75rem;
+      color: var(--amber);
+    }
+
+    /* Breadcrumb */
+    .breadcrumb {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 100px 5% 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .breadcrumb a { color: var(--text-muted); transition: color var(--transition); }
+    .breadcrumb a:hover { color: var(--amber); }
+    .breadcrumb .sep { opacity: 0.4; }
+    .breadcrumb .current { color: var(--cream); }
+
+    @media (max-width: 900px) {
+      .view-layout { grid-template-columns: 1fr; }
+      .buy-panel { position: static; }
+    }
+    @media (max-width: 480px) {
+      .info-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar" role="navigation">
+    <a href="index.html" class="nav-logo">
+      <div class="logo-icon" style="font-family:'Bebas Neue',sans-serif;font-size:0.78rem;font-weight:900;letter-spacing:0.04em;">DV</div>
+      DIGIV<span>AULT</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html" data-i18n="nav.home">Home</a></li>
+      <li><a href="market.html" data-i18n="nav.accounts">Accounts</a></li>
+      <li><a href="index.html#contact" data-i18n="nav.contact">Contact</a></li>
+    </ul>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button onclick="openAccountPage()" title="My Account" style="width:40px;height:40px;border-radius:50%;background:rgba(14,165,233,.12);border:1.5px solid rgba(14,165,233,.32);display:flex;align-items:center;justify-content:center;font-size:1.15rem;cursor:pointer;transition:var(--transition);flex-shrink:0;" onmouseover="this.style.background='rgba(14,165,233,.22)';this.style.borderColor='var(--amber)'" onmouseout="this.style.background='rgba(14,165,233,.12)';this.style.borderColor='rgba(14,165,233,.32)'">👤</button>
+      <div id="lang-switcher"></div>
+      <button class="hamburger" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+  <nav class="mobile-menu">
+    <a href="index.html" data-i18n="nav.home">Home</a>
+    <a href="market.html" data-i18n="nav.accounts">Accounts</a>
+    <a href="index.html#contact" data-i18n="nav.contact">Contact</a>
+    <a href="javascript:openAccountPage()">👤 My Account</a>
+  </nav>
+
+  <!-- BUY CONFIRM MODAL -->
+  <div class="buy-modal-overlay" id="buyModal" onclick="if(event.target===this)closeBuyModal()">
+    <div class="buy-modal">
+      <div class="buy-modal-icon">⚠️</div>
+      <h2>Before You Continue</h2>
+      <p>
+        <strong style="color:var(--amber);">DIGIVAULT does not handle payments between buyer and seller.</strong><br><br>
+        All deals are arranged directly between parties. Verify the seller's identity before sharing any personal information or making any payment. Proceed at your own risk.
+      </p>
+      <p style="font-size:0.82rem;color:var(--text-muted);background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:12px;">
+        Contact the seller directly via their preferred channel below:
+      </p>
+      <div class="buy-modal-actions" style="margin-top:16px;">
+        <a href="#" class="contact-option contact-telegram">✈️ Contact via Telegram</a>
+        <a href="#" class="contact-option contact-discord">💬 Contact via Discord</a>
+        <button class="contact-option contact-dismiss" onclick="closeBuyModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BREADCRUMB -->
+  <div class="breadcrumb">
+    <a href="index.html">Home</a>
+    <span class="sep">/</span>
+    <a href="market.html" id="bcCategory">Accounts</a>
+    <span class="sep">/</span>
+    <span class="current" id="bcName">Account Details</span>
+  </div>
+
+  <!-- MAIN VIEW LAYOUT -->
+  <main>
+  <div class="view-layout">
+
+    <!-- LEFT: Images + Video + Info -->
+    <div>
+      <!-- Image gallery -->
+      <div class="gallery-main" id="galleryMain">
+        <span id="galleryIcon">🪖</span>
+        <span class="gallery-label">Screenshot 1 of 4</span>
+      </div>
+      <div class="gallery-thumbs">
+        <div class="gallery-thumb active" onclick="setThumb(this,'🪖')">🪖</div>
+        <div class="gallery-thumb" onclick="setThumb(this,'🔫')">🔫</div>
+        <div class="gallery-thumb" onclick="setThumb(this,'🎖️')">🎖️</div>
+        <div class="gallery-thumb" onclick="setThumb(this,'🏆')">🏆</div>
+      </div>
+
+      <!-- Video -->
+      <div class="video-section" style="margin-top:24px;">
+        <div class="video-header">🎥 Account Video</div>
+        <div class="video-placeholder" onclick="this.innerHTML='<div style=\'text-align:center;color:var(--text-muted);font-size:0.85rem;padding:40px;\'>🎥 Video would play here in the live version</div>'">
+          <div class="play-btn">▶</div>
+          <span>Click to play account video (max 2 min)</span>
+        </div>
+      </div>
+
+      <!-- Full Info -->
+      <div class="info-section">
+        <h2 style="font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:0.04em;color:var(--cream);" id="infoTitle">ShadowStrike_X99</h2>
+        <div class="tag-list" id="infoTags">
+          <span class="tag">🏆 Ace Dominator</span>
+          <span class="tag">🔫 All Skins</span>
+          <span class="tag">🎮 PUBG</span>
+        </div>
+        <p style="font-size:0.9rem;color:var(--text-muted);line-height:1.8;" id="infoDesc">
+          This is a top-tier PUBG account featuring Ace Dominator rank, all gun skins unlocked including the legendary M416 Glacier, and a massive collection of rare outfits. The account has been active for 3 years and boasts over 5,000+ kills with an impressive KD ratio. All items are permanently owned — no rental or seasonal items. Transfer is fast and safe. Seller has a gold-level rating with 12 successful sales.
+        </p>
+        <div class="info-grid" id="infoGrid">
+          <div class="info-item">
+            <div class="info-item-label">Account ID</div>
+            <div class="info-item-value" id="infoId">512345678</div>
+          </div>
+          <div class="info-item">
+            <div class="info-item-label">Level</div>
+            <div class="info-item-value" id="infoLevel">Level 92</div>
+          </div>
+          <div class="info-item">
+            <div class="info-item-label">Collections</div>
+            <div class="info-item-value" id="infoCollections">148 items</div>
+          </div>
+          <div class="info-item">
+            <div class="info-item-label">Category</div>
+            <div class="info-item-value" id="infoCategory">🎮 PUBG</div>
+          </div>
+          <div class="info-item">
+            <div class="info-item-label">Price</div>
+            <div class="info-item-value" id="infoPrice" style="color:var(--amber);">450,000 IQD</div>
+          </div>
+          <div class="info-item">
+            <div class="info-item-label">Negotiable</div>
+            <div class="info-item-value" id="infoNeg">Yes</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Key highlights -->
+      <div style="background:var(--card-bg);border:1px solid var(--card-bdr);border-radius:14px;padding:22px;margin-top:20px;">
+        <h3 style="font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:0.08em;color:var(--amber);margin-bottom:14px;">⭐ Key Highlights</h3>
+        <ul id="highlightList" style="list-style:none;display:flex;flex-direction:column;gap:8px;">
+          <li style="font-size:0.85rem;color:var(--text-muted);display:flex;align-items:center;gap:8px;"><span style="color:var(--amber);">›</span> M416 Glacier skin (Legendary)</li>
+          <li style="font-size:0.85rem;color:var(--text-muted);display:flex;align-items:center;gap:8px;"><span style="color:var(--amber);">›</span> 5,000+ kills with 3.2 KD ratio</li>
+          <li style="font-size:0.85rem;color:var(--text-muted);display:flex;align-items:center;gap:8px;"><span style="color:var(--amber);">›</span> Mythic outfit collection (8 pieces)</li>
+          <li style="font-size:0.85rem;color:var(--text-muted);display:flex;align-items:center;gap:8px;"><span style="color:var(--amber);">›</span> 1,200+ UC balance remaining</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- RIGHT: Buy Panel -->
+    <div class="buy-panel">
+      <div class="buy-card">
+        <div class="price-block">
+          <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px;">Asking Price</div>
+          <div class="price-main" id="panelPrice">450,000</div>
+          <div class="price-currency">Iraqi Dinar (IQD)</div>
+          <div class="price-neg">✓ Negotiable</div>
+        </div>
+
+        <!-- Seller -->
+        <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-muted);margin-bottom:10px;">Seller</div>
+        <div class="seller-box">
+          <div class="seller-avatar">👤</div>
+          <div>
+            <div class="seller-name">ShadowUser_99</div>
+            <div class="seller-meta">⭐ 4.9 · 12 sales · Erbil</div>
+          </div>
+          <div class="seller-level">🥇 Gold</div>
+        </div>
+
+        <!-- Warning -->
+        <div class="buy-warning">
+          <strong>⚠️ Important Notice</strong>
+          DIGIVAULT does not handle direct payments. All deals are the buyer's and seller's own responsibility. Always verify before making any payment.
+        </div>
+
+        <!-- Buy CTA -->
+        <button onclick="openBuyModal()" class="btn btn-primary" style="width:100%;justify-content:center;font-size:1rem;padding:16px;margin-bottom:10px;">
+          💬 Buy This Account
+        </button>
+        <button onclick="toggleWishlist(this)" style="width:100%;justify-content:center;display:flex;align-items:center;gap:8px;background:transparent;border:1.5px solid rgba(255,255,255,0.1);border-radius:var(--radius-sm);padding:12px;color:var(--text-muted);font-size:0.88rem;font-weight:600;cursor:pointer;transition:var(--transition);"
+          onmouseover="this.style.borderColor='var(--amber)';this.style.color='var(--amber)'"
+          onmouseout="if(!this.dataset.wished){this.style.borderColor='rgba(255,255,255,0.1)';this.style.color='var(--text-muted)'}">
+          🤍 Add to Wishlist
+        </button>
+
+        <!-- TC Promo -->
+        <div class="tc-promo-strip">
+          <span>🪙 Promote this listing to more buyers</span>
+          <button>5 DV Coins</button>
+        </div>
+      </div>
+
+      <!-- Share card -->
+      <div style="background:var(--card-bg);border:1px solid var(--card-bdr);border-radius:14px;padding:20px;margin-top:16px;">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:0.9rem;letter-spacing:0.08em;color:var(--text-muted);margin-bottom:12px;">Share This Listing</div>
+        <div style="display:flex;gap:8px;">
+          <button style="flex:1;background:rgba(0,136,204,0.1);border:1px solid rgba(0,136,204,0.3);color:#22a3dc;border-radius:8px;padding:9px;font-size:0.8rem;font-weight:600;cursor:pointer;">✈️ Telegram</button>
+          <button style="flex:1;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);color:var(--text-muted);border-radius:8px;padding:9px;font-size:0.8rem;font-weight:600;cursor:pointer;" onclick="copyLink(this)">🔗 Copy Link</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-bottom">
+        <p class="footer-copy">© 2025 DIGIVAULT. All rights reserved.</p>
+        <div class="footer-social">
+          <a href="#" class="social-btn">💬</a>
+          <a href="#" class="social-btn">✈️</a>
+          <a href="#" class="social-btn">𝕏</a>
+        </div>
+      </div>
+    </div>
+    <div id="lang-switcher"></div>
+  </footer>
+
+  <script src="i18n.js"></script>
+  <script src="script.js"></script>
+  <script src="dashboard.js"></script>
+  <script>
+    /* Load listing data from sessionStorage (set when clicking View on market page) */
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const data = JSON.parse(sessionStorage.getItem('tw_view_listing') || 'null');
+        if (data) {
+          document.getElementById('galleryIcon').textContent = data.icon || '🪖';
+          document.getElementById('infoTitle').textContent = data.name || '';
+          document.getElementById('infoDesc').textContent = data.desc || '';
+          document.getElementById('infoId').textContent = data.id || '—';
+          document.getElementById('infoLevel').textContent = data.level || '—';
+          document.getElementById('infoCollections').textContent = data.collections || '—';
+          document.getElementById('infoCategory').textContent = data.category || '—';
+          document.getElementById('infoPrice').textContent = data.price || '—';
+          document.getElementById('panelPrice').textContent = (data.price || '').replace(' IQD','');
+          document.getElementById('bcName').textContent = data.name || 'Details';
+
+          // Tags
+          const tagsEl = document.getElementById('infoTags');
+          if (data.tags) {
+            tagsEl.innerHTML = data.tags.map(t => `<span class="tag">${t}</span>`).join('');
+          }
+        }
+      } catch(_) {}
+    });
+
+    /* Gallery */
+    function setThumb(el, icon) {
+      document.querySelectorAll('.gallery-thumb').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('galleryIcon').textContent = icon;
+    }
+
+    /* Buy modal */
+    function openBuyModal() {
+      document.getElementById('buyModal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeBuyModal() {
+      document.getElementById('buyModal').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    /* Wishlist */
+    function toggleWishlist(btn) {
+      if (btn.dataset.wished) {
+        delete btn.dataset.wished;
+        btn.innerHTML = '🤍 Add to Wishlist';
+        btn.style.borderColor = 'rgba(255,255,255,0.1)';
+        btn.style.color = 'var(--text-muted)';
+      } else {
+        btn.dataset.wished = '1';
+        btn.innerHTML = '❤️ Saved to Wishlist';
+        btn.style.borderColor = 'var(--amber)';
+        btn.style.color = 'var(--amber)';
+      }
+    }
+
+    /* Copy link */
+    function copyLink(btn) {
+      navigator.clipboard.writeText(window.location.href).then(() => {
+        const orig = btn.innerHTML;
+        btn.innerHTML = '✅ Copied!';
+        setTimeout(() => btn.innerHTML = orig, 2000);
+      });
+    }
+  </script>
+  <script>
+    /* ── Theme toggle ── */
+    (function(){
+      if(localStorage.getItem('tw_theme')==='light')
+        document.body.classList.add('light-mode');
+    })();
+    function toggleTheme(){
+      var light = document.body.classList.toggle('light-mode');
+      localStorage.setItem('tw_theme', light ? 'light' : 'dark');
+    }
+  </script>
+</body>
+</html>
